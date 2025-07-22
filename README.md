@@ -1,35 +1,42 @@
 # Нормализация поисковых запросов, часть 2
+
 ## Цель
-Создать микросервис, который будет REST-шлюзом для поисковых микросервисов. 
+
+Создать микросервис, который будет REST-шлюзом для поисковых микросервисов.
 
 Mикросервис API gateway должен работать по REST протоколу в соответсвии с предложенной
 схемой:
+
 1. По запросу "GET /ping" сервис отдает ответ о состоянии поисковых сервисов.
 При таком запросе gateway запрашивает по gRPC состояния других микросервисов.
 Ответ должен быть в виде JSON:
-```
-{
-    "replies": [
-        "words": "ok",
-        "other service": "unavailable"
-    ]
-}
-```
-В текущем задании у нас только один внутренний сервис с именем "words".
+
+    ```json
+    {
+        "replies": [
+            "words": "ok",
+            "other service": "unavailable"
+        ]
+    }
+    ```
+
+    В текущем задании у нас только один внутренний сервис с именем "words".
 
 2. По запросу "GET /api/words?phrase="follow, followers" cервис должен принимать на вход строку
 (на английском) и возвращать назад нормализованный вид в виде структуры со слайсом слов.
 То есть при посылке "follower brings bunch of questions" сервер должен отдать
 ["follow", "bring", "bunch", "question"] - слова в слайсе в любом порядке. Формат ответа - JSON:
-```
-{
-    "words": ["follow", "bring", "bunch", "question"],
-    "total": 4
-}
-```
-При успешном запросе отдается HTTP статус OK, при отсутствии или пустом phrase - Bad Request.
-Также нужно реализовать трансляцию gRPC кода при получении сообщения больше 4 KiB -
-ResourceExhausted в Bad Request.
+
+    ```json
+    {
+        "words": ["follow", "bring", "bunch", "question"],
+        "total": 4
+    }
+    ```
+
+    При успешном запросе отдается HTTP статус OK, при отсутствии или пустом phrase - Bad Request.
+    Также нужно реализовать трансляцию gRPC кода при получении сообщения больше 4 KiB -
+    ResourceExhausted в Bad Request.
 
 Вам дана структура проекта без имплементации в виде популярной архитектуры Ports & Adapters,
 она же гексагональная архитектура. Такая архитектура предполагает принцип инверсии зависимостей.
@@ -56,4 +63,3 @@ HTTP_SERVER_TIMEOUT, WORDS_ADDRESS, LOG_LEVEL
 - [SOLID в Go](https://habr.com/ru/companies/domclick/articles/816885/)
 - [gRPC Quick Start](https://grpc.io/docs/languages/go/quickstart/)
 - [gRPC Basic Tutorial](https://grpc.io/docs/languages/go/basics/)
-
