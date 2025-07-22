@@ -52,7 +52,7 @@ Mикросервис API gateway должен работать по REST про
 3. Сервер конфигурируeтся через cleanenv пакет и должeн уметь запускаться как с config.yaml файлом
 через флаг -config, так и через переменные среды, в этом задании - HTTP_SERVER_ADDRESS,
 HTTP_SERVER_TIMEOUT, WORDS_ADDRESS, LOG_LEVEL
-4. Используется golang 1.23+, slog логгер.
+4. Используется golang 1.24+, slog логгер.
 
 ## Материалы для ознакомления
 
