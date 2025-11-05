@@ -74,11 +74,13 @@ func NewWordsHandler(log *slog.Logger, cfg config.Config, wordsClient *words.Cli
 }
 
 func handleNormError(w http.ResponseWriter, log *slog.Logger, err error) {
-	if err.Error() == "resource exhausted" {
+	switch err {
+	case core.ErrBadArguments:
 		http.Error(w, "phrase too large", http.StatusBadRequest)
-		return
+	case core.ErrServiceUnavailable:
+		http.Error(w, "service unavailable", http.StatusServiceUnavailable)
+	default:
+		log.Error("failed to normalize phrase", "error", err)
+		http.Error(w, "internal service error", http.StatusInternalServerError)
 	}
-
-	log.Error("failed to normalize phrase", "error", err)
-	http.Error(w, "internal server error", http.StatusInternalServerError)
 }

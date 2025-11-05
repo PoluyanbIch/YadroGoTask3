@@ -2,7 +2,6 @@ package words
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 
 	"google.golang.org/grpc"
@@ -11,6 +10,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"yadro.com/course/api/core"
 	wordspb "yadro.com/course/proto/words"
 )
 
@@ -36,11 +36,14 @@ func NewClient(address string, log *slog.Logger) (*Client, error) {
 func (c *Client) Norm(ctx context.Context, phrase string) ([]string, error) {
 	resp, err := c.client.Norm(ctx, &wordspb.WordsRequest{Phrase: phrase})
 	if err != nil {
-		st, ok := status.FromError(err)
-		if ok && st.Code() == codes.ResourceExhausted {
-			return nil, fmt.Errorf("resource exhausted")
+		switch status.Code(err) {
+		case codes.ResourceExhausted:
+			return nil, core.ErrBadArguments
+		case codes.Unavailable:
+			return nil, core.ErrServiceUnavailable
+		default:
+			return nil, core.ErrInternal
 		}
-		return nil, err
 	}
 	return resp.Words, nil
 }
@@ -48,11 +51,7 @@ func (c *Client) Norm(ctx context.Context, phrase string) ([]string, error) {
 func (c *Client) Ping(ctx context.Context) error {
 	_, err := c.client.Ping(ctx, &emptypb.Empty{})
 	if err != nil {
-		st, _ := status.FromError(err)
-		if st != nil {
-			c.log.Warn("ping failed", "code", st.Code(), "msg", st.Message())
-		}
-		return err
+		return core.ErrServiceUnavailable
 	}
 	return nil
 }
